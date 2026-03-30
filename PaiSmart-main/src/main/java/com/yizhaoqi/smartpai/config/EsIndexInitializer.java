@@ -32,20 +32,8 @@ public class EsIndexInitializer implements CommandLineRunner {
         try {
             initializeIndex();
         } catch (Exception exception) {
-            // 特别处理连接关闭异常，尝试重新连接
-            if (exception instanceof ConnectionClosedException || (exception.getCause() != null && exception.getCause() instanceof ConnectionClosedException)) {
-                logger.error("Elasticsearch连接已关闭，等待5秒后重试...");
-                try {
-                    Thread.sleep(5000); // 等待5秒后重试
-                    // 重新尝试初始化索引
-                    initializeIndex();
-                } catch (Exception retryException) {
-                    logger.error("重试初始化索引失败，请检查Elasticsearch连接配置，比如说是否开启了 HTTPS 模式: {}", retryException.getMessage());
-                    throw new RuntimeException("初始化索引失败，重试也未能成功", retryException);
-                }
-            } else {
-                throw new RuntimeException("初始化索引失败", exception);
-            }
+            logger.warn("Elasticsearch索引初始化失败，应用将继续启动（搜索功能可能不可用）: {}", exception.getMessage());
+            // 不抛出异常，让应用继续启动
         }
     }
 
